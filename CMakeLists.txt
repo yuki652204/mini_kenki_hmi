@@ -15,6 +15,8 @@ endif()
 
 qt_add_executable(appmini_kenki_hmi
     main.cpp
+    depthsource.h
+    depthsource.cpp
 )
 
 qt_add_qml_module(appmini_kenki_hmi

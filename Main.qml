@@ -10,25 +10,17 @@ ApplicationWindow {
     title: qsTr("杭打ち機 モニター")
     color: "#1f1f1f"
 
-    // 杭の深さ（m）
-    property real depth: 0.0
-    // 目標の深さ（m）
-    property real targetDepth: 10.0
-    // 目標以上になったら true（バインディングで自動計算）
-    readonly property bool isOver: depth >= targetDepth
-
-    // ダミーの制御部：0.1秒ごとに深さを 0.05 m ずつ増やす
-    Timer {
-        interval: 100
-        running: true
-        repeat: true
-        onTriggered: {
-            window.depth += 0.05
-            if (window.depth > 18.0) {
-                window.depth = 0.0   // 18 m を超えたら最初に戻す（練習用）
-            }
-        }
+    // ダミーの制御部（C++）
+    DepthSource {
+        id: source
     }
+
+    // 杭の深さ（m）：C++の値をバインディングで受け取る
+    property real depth: source.depth
+    // 目標の深さ（m）
+    property real targetDepth: 15.0
+    // 目標以上になったら true
+    readonly property bool isOver: depth >= targetDepth
 
     ColumnLayout {
         anchors.centerIn: parent
@@ -56,7 +48,6 @@ ApplicationWindow {
             Layout.alignment: Qt.AlignHCenter
         }
 
-        // 警告の帯：超えたときだけ見える（場所はずっと確保して、表示がガタつかないようにする）
         Rectangle {
             color: "#c62828"
             radius: 8
